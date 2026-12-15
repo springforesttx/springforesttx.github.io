@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spring Forest Civic Association</title>
+<meta name="description" content="Spring Forest Civic Association, Spring, Texas. Register your property, pay civic dues and get notices about your property.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--muted:#555;--gold:#B08D57;--goldtxt:#7a5f2f;--line:#e5dccb;--soft:#faf7f1;--ok:#2f6b3a;--warn:#8a2b1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Jost,"Century Gothic",sans-serif;font-weight:300}
+h1,h2,h3,.serif{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:400}
+a{color:var(--ink)}
+header{border-bottom:1px solid var(--line)}
+.bar{max-width:1040px;margin:0 auto;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{text-decoration:none;line-height:1.15}
+.brand b{display:block;font:400 20px/1.1 "Bodoni Moda",Didot,serif;letter-spacing:5px}
+.brand span{display:block;font:400 12px/1.4 "Bodoni Moda",Didot,serif;letter-spacing:3px;color:var(--goldtxt)}
+nav{display:flex;gap:16px;flex-wrap:wrap;font-size:15px}
+nav a{text-decoration:none}nav a:hover{color:var(--goldtxt)}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 64px}
+.btn{display:inline-block;min-height:48px;padding:13px 26px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:400 17px Jost,sans-serif;text-decoration:none;cursor:pointer;border-radius:2px}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.rule{width:72px;height:1px;background:var(--gold);margin:18px 0}
+.card{border:1px solid var(--line);padding:22px;background:#fff}
+.soft{background:var(--soft)}
+label{display:block;font-weight:400;margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1px solid #bfb39c;border-radius:2px;background:#fff;color:var(--ink)}
+.msg{margin-top:14px;padding:12px 14px;background:var(--soft);border-left:3px solid var(--gold);display:none}
+.msg.err{border-left-color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.tag{display:inline-block;padding:2px 10px;font-size:14px;border:1px solid currentColor;border-radius:20px}
+.paid{color:var(--ok)}.due{color:var(--warn)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#home"><b>SPRING FOREST</b><span>CIVIC ASSOCIATION</span></a>
+    <nav>
+      <a href="#profile">My property</a>
+      <a href="#pay">Pay my dues</a>
+      <a href="#board" id="navBoard" class="hide">Board</a>
+      <a href="#signout" id="navOut" class="hide">Sign out</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="v-home">
+  <p class="serif" style="margin:0;font-size:13px;letter-spacing:3px;color:var(--goldtxt)">A DEED-RESTRICTED COMMUNITY. PROTECTING WHAT WE VALUE MOST</p>
+  <h1 style="font-size:clamp(38px,7vw,64px);line-height:1.05;margin:14px 0 0">Welcome to<br>Spring Forest</h1>
+  <div class="rule"></div>
+  <p style="max-width:560px;margin:0 0 28px">Register your property to see your property profile, pay civic dues online, and get notices about your property first.</p>
+  <div style="display:flex;gap:14px;flex-wrap:wrap">
+    <a class="btn" href="#profile">My property profile</a>
+    <a class="btn alt" href="#pay">Pay my dues</a>
+  </div>
+  <div class="grid" style="margin-top:48px">
+    <div class="card soft"><h3 style="margin:0 0 6px;font-size:21px">Your property profile</h3><p style="margin:0">Owner, address and property ID from the Montgomery Central Appraisal District, your dues status, and any notices.</p></div>
+    <div class="card soft"><h3 style="margin:0 0 6px;font-size:21px">Civic dues</h3><p style="margin:0">$25 per lot, per year. Pay by Zelle in a minute.</p></div>
+    <div class="card soft"><h3 style="margin:0 0 6px;font-size:21px">Notices</h3><p style="margin:0">Violations and important notices appear on your profile, by email and by mail.</p></div>
+  </div>
+</section>
+
+<!-- SIGN IN -->
+<section id="v-signin" class="hide" style="max-width:460px">
+  <h2 style="font-size:34px;margin:0">Sign in</h2>
+  <div class="rule"></div>
+  <p style="margin:0">Enter your email. We'll send you a sign-in link. No password needed.</p>
+  <form id="fEmail">
+    <label for="email">Email</label>
+    <input id="email" type="email" required autocomplete="email">
+    <button class="btn" style="margin-top:16px" type="submit">Send my code</button>
+  </form>
+  <form id="fCode" class="hide">
+    <p style="margin:16px 0 0">Open the email and tap <b style="font-weight:500">Log in</b>. If your email shows a code instead, enter it here.</p>
+    <label for="code">Code from the email</label>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="10">
+    <button class="btn" style="margin-top:16px" type="submit">Sign in</button>
+  </form>
+  <div id="mSignin" class="msg" role="status"></div>
+</section>
+
+<!-- PROFILE -->
+<section id="v-profile" class="hide">
+  <h2 style="font-size:34px;margin:0">My property</h2>
+  <div class="rule"></div>
+  <div id="claimBox" class="card soft hide" style="max-width:520px">
+    <h3 style="margin:0 0 6px;font-size:22px">Register your property</h3>
+    <p style="margin:0">Find your <b style="font-weight:500">Property ID</b> on your Montgomery County tax statement or at mcad-tx.org. Then enter your house number.</p>
+    <form id="fClaim">
+      <label for="pid">MCAD Property ID</label>
+      <input id="pid" inputmode="numeric" required placeholder="e.g. 161328">
+      <label for="house">House number</label>
+      <input id="house" inputmode="numeric" required placeholder="e.g. 2323">
+      <button class="btn" style="margin-top:16px" type="submit">Register</button>
+    </form>
+    <div id="mClaim" class="msg" role="status"></div>
+  </div>
+  <div id="props"></div>
+  <p id="addMore" class="hide" style="margin-top:20px"><a href="#" id="showClaim">Register another property</a></p>
+</section>
+
+<!-- PAY -->
+<section id="v-pay" class="hide" style="max-width:620px">
+  <h2 style="font-size:34px;margin:0">Pay my dues</h2>
+  <div class="rule"></div>
+  <p class="serif" style="font-size:48px;margin:0;line-height:1">$25 <span style="font-size:20px">per lot, per year</span></p>
+  <div id="payAmt" class="msg" style="display:none"></div>
+  <div class="card soft" style="margin-top:22px">
+    <h3 style="margin:0 0 8px;font-size:22px">Pay with Zelle</h3>
+    <ol style="margin:0;padding-left:20px">
+      <li>Open your bank's app and choose Zelle.</li>
+      <li>Send to: <b style="font-weight:500" id="zelleTo"></b> (Spring Forest Civic Association)</li>
+      <li>In the memo, write your <b style="font-weight:500">property address</b>.</li>
+    </ol>
+    <p style="margin:14px 0 0;font-size:15px;color:var(--muted)">Your profile shows "Paid" once the board records your payment, usually within a few days.</p>
+  </div>
+  <p style="margin-top:20px">Prefer a check? Mail it to Spring Forest Civic Association, 2211 Rayford Rd. 111-351, Spring, Texas 77386.</p>
+</section>
+
+<!-- BOARD -->
+<section id="v-board" class="hide">
+  <h2 style="font-size:34px;margin:0">Board</h2>
+  <div class="rule"></div>
+  <p id="bStats" style="margin:0 0 18px"></p>
+  <div class="grid">
+    <div class="card">
+      <label for="bSearch" style="margin-top:0">Find a property (address, owner or ID)</label>
+      <input id="bSearch" placeholder="e.g. Hickory Hollow">
+      <div style="max-height:360px;overflow:auto;margin-top:10px"><table><tbody id="bList"></tbody></table></div>
+    </div>
+    <div class="card" id="bDetail"><p style="margin:0;color:var(--muted)">Choose a property.</p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="bar" style="padding-top:22px;padding-bottom:28px">
+    <span>Spring Forest Civic Association · 2211 Rayford Rd. 111-351 · Spring, Texas 77386</span>
+    <span>Questions: <a href="mailto:president.springforesttx@gmail.com">president.springforesttx@gmail.com</a></span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const C = window.SF_CONFIG;
+const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true } });
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const k of kids.flat()) if (k != null) e.append(k instanceof Node ? k : String(k)); return e; };
+const money = n => '$' + Number(n).toFixed(2).replace(/\.00$/, '');
+const title = s => (s || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+const show = (m, text, err) => { m.textContent = text; m.style.display = 'block'; m.classList.toggle('err', !!err); };
+$('zelleTo').textContent = C.zelle;
+
+let session = null, isBoard = false;
+
+async function route() {
+  let v = (location.hash || '#home').slice(1);
+  if (v === 'signout') { await sb.auth.signOut(); session = null; isBoard = false; location.hash = '#home'; return; }
+  if ((v === 'profile' || v === 'board') && !session) { sessionStorage.setItem('sf_next', v); v = 'signin'; }
+  if (v === 'board' && !isBoard) v = 'profile';
+  for (const s of document.querySelectorAll('main > section')) s.classList.toggle('hide', s.id !== 'v-' + v);
+  if (!$('v-' + v)) $('v-home').classList.remove('hide');
+  if (v === 'profile') loadProfile();
+  if (v === 'pay') loadPay();
+  if (v === 'board') loadBoard();
+  window.scrollTo(0, 0);
+}
+
+async function refreshSession() {
+  const { data } = await sb.auth.getSession();
+  session = data.session;
+  isBoard = false;
+  if (session) { const r = await sb.rpc('is_board'); isBoard = r.data === true; }
+  $('navOut').classList.toggle('hide', !session);
+  $('navBoard').classList.toggle('hide', !isBoard);
+}
+
+// ---- Sign in with email code
+let pendingEmail = '';
+$('fEmail').addEventListener('submit', async e => {
+  e.preventDefault();
+  pendingEmail = $('email').value.trim();
+  const { error } = await sb.auth.signInWithOtp({ email: pendingEmail, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+  if (error) return show($('mSignin'), 'Could not send the email: ' + error.message, true);
+  $('fEmail').classList.add('hide'); $('fCode').classList.remove('hide');
+  show($('mSignin'), 'Email sent to ' + pendingEmail + '. Check your inbox (and spam).');
+  $('code').focus();
+});
+$('fCode').addEventListener('submit', async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token: $('code').value.trim(), type: 'email' });
+  if (error) return show($('mSignin'), 'That code did not work. Please try again.', true);
+  await refreshSession();
+  $('fCode').classList.add('hide'); $('fEmail').classList.remove('hide'); $('mSignin').style.display = 'none';
+  location.hash = '#' + (sessionStorage.getItem('sf_next') || 'profile');
+  sessionStorage.removeItem('sf_next');
+  route();
+});
+
+// ---- Profile
+async function myProps() {
+  const { data: links } = await sb.from('owner_links').select('property_id').eq('user_id', session.user.id);
+  const ids = (links || []).map(l => l.property_id);
+  if (!ids.length) return [];
+  const [p, pay, n] = await Promise.all([
+    sb.from('properties').select('*').in('id', ids),
+    sb.from('payments').select('*').in('property_id', ids).order('paid_on', { ascending: false }),
+    sb.from('notices').select('*').in('property_id', ids).order('created_at', { ascending: false })
+  ]);
+  return (p.data || []).map(r => ({ ...r, payments: (pay.data || []).filter(x => x.property_id === r.id), notices: (n.data || []).filter(x => x.property_id === r.id) }));
+}
+
+function houseSvg() {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 120 90'); s.setAttribute('aria-hidden', 'true'); s.style.cssText = 'width:100%;height:100%';
+  s.innerHTML = '<rect width="120" height="90" fill="#faf7f1"/><path d="M30 48 L60 24 L90 48" fill="none" stroke="#B08D57" stroke-width="2"/><rect x="38" y="46" width="44" height="30" fill="none" stroke="#B08D57" stroke-width="2"/><rect x="55" y="58" width="10" height="18" fill="none" stroke="#B08D57" stroke-width="2"/>';
+  return s;
+}
+
+function propCard(r) {
+  const due = r.lot_count * C.duesPerLot;
+  const paidThisYear = r.payments.some(p => p.dues_year === C.duesYear);
+  const open = r.notices.filter(n => n.status === 'open');
+  return el('div', { class: 'card', style: 'margin-bottom:22px' },
+    el('div', { style: 'display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start' },
+      el('div', { style: 'width:180px;height:135px;flex:none;border:1px solid var(--line)' }, houseSvg()),
+      el('div', { style: 'flex:1 1 260px' },
+        el('h3', { style: 'margin:0;font-size:26px' }, title(r.address) || ('Block ' + r.block + ', Lot ' + r.lot)),
+        el('table', { style: 'margin-top:8px' }, el('tbody', {},
+          el('tr', {}, el('th', {}, 'Owner'), el('td', {}, r.owner_name || '')),
+          el('tr', {}, el('th', {}, 'Property ID'), el('td', {}, String(r.id))),
+          el('tr', {}, el('th', {}, 'Block / Lot'), el('td', {}, (r.block || '–') + ' / ' + (r.lot || '–')))
+        ))
+      )
+    ),
+    el('div', { class: 'grid', style: 'margin-top:20px' },
+      el('div', { class: 'card soft' },
+        el('h3', { style: 'margin:0 0 8px;font-size:20px' }, C.duesYear + ' dues'),
+        r.billable
+          ? el('p', { style: 'margin:0' }, el('span', { class: 'tag ' + (paidThisYear ? 'paid' : 'due') }, paidThisYear ? 'Paid' : 'Due: ' + money(due)), r.lot_count > 1 ? ' (' + r.lot_count + ' lots)' : '')
+          : el('p', { style: 'margin:0' }, 'No civic dues for this parcel.'),
+        !paidThisYear && r.billable ? el('p', { style: 'margin:10px 0 0' }, el('a', { href: '#pay' }, 'Pay my dues')) : null,
+        r.payments.length ? el('table', { style: 'margin-top:10px' }, el('tbody', {}, r.payments.map(p => el('tr', {}, el('td', {}, String(p.dues_year)), el('td', {}, money(p.amount)), el('td', {}, p.paid_on || ''), el('td', {}, p.method || ''))))) : null
+      ),
+      el('div', { class: 'card soft' },
+        el('h3', { style: 'margin:0 0 8px;font-size:20px' }, 'Violations & notices'),
+        r.notices.length ? el('div', {}, r.notices.map(n => el('div', { style: 'padding:8px 0;border-bottom:1px solid var(--line)' },
+          el('div', {}, el('span', { class: 'tag ' + (n.status === 'open' ? 'due' : 'paid') }, (n.kind === 'violation' ? 'Violation' : 'Notice') + ' · ' + n.status), ' ', (n.created_at || '').slice(0, 10)),
+          el('div', { style: 'font-weight:400;margin-top:4px' }, n.title || ''),
+          n.body ? el('div', { style: 'white-space:pre-line;font-size:15px' }, n.body) : null
+        ))) : el('p', { style: 'margin:0' }, 'None. Thank you for keeping Spring Forest beautiful.'),
+        open.length ? el('p', { style: 'margin:10px 0 0;font-size:15px' }, open.length + ' open') : null
+      )
+    )
+  );
+}
+
+async function loadProfile() {
+  if (!session) return;
+  const props = await myProps();
+  const box = $('props'); box.replaceChildren(...props.map(propCard));
+  $('claimBox').classList.toggle('hide', props.length > 0);
+  $('addMore').classList.toggle('hide', props.length === 0);
+}
+$('showClaim').addEventListener('click', e => { e.preventDefault(); $('claimBox').classList.remove('hide'); $('pid').focus(); });
+$('fClaim').addEventListener('submit', async e => {
+  e.preventDefault();
+  const { error } = await sb.rpc('claim_property', { p_id: Number($('pid').value.trim()), p_house: $('house').value.trim() });
+  if (error) return show($('mClaim'), error.message, true);
+  $('fClaim').reset(); $('mClaim').style.display = 'none';
+  loadProfile();
+});
+
+// ---- Pay
+async function loadPay() {
+  const m = $('payAmt'); m.style.display = 'none';
+  if (!session) return;
+  const props = (await myProps()).filter(r => r.billable && !r.payments.some(p => p.dues_year === C.duesYear));
+  if (!props.length) return;
+  const total = props.reduce((s, r) => s + r.lot_count * C.duesPerLot, 0);
+  show(m, 'Your ' + C.duesYear + ' dues: ' + money(total) + ' for ' + props.map(r => title(r.address)).join(', ') + '.');
+}
+
+// ---- Board
+let all = [], allPay = [], allNotes = [], links = [];
+async function loadBoard() {
+  const [p, pay, n, l] = await Promise.all([
+    sb.from('properties').select('*').order('address'),
+    sb.from('payments').select('*'),
+    sb.from('notices').select('*').order('created_at', { ascending: false }),
+    sb.from('owner_links').select('property_id')
+  ]);
+  all = p.data || []; allPay = pay.data || []; allNotes = n.data || []; links = l.data || [];
+  const billable = all.filter(r => r.billable);
+  const paid = billable.filter(r => allPay.some(x => x.property_id === r.id && x.dues_year === C.duesYear));
+  const collected = allPay.filter(x => x.dues_year === C.duesYear).reduce((s, x) => s + Number(x.amount), 0);
+  $('bStats').textContent = C.duesYear + ': ' + paid.length + ' of ' + billable.length + ' properties paid · ' + money(collected) + ' collected · ' + new Set(links.map(x => x.property_id)).size + ' registered';
+  renderList();
+}
+function renderList() {
+  const q = $('bSearch').value.trim().toUpperCase();
+  const rows = all.filter(r => !q || (r.address || '').includes(q) || (r.owner_name || '').toUpperCase().includes(q) || String(r.id).includes(q)).slice(0, 200);
+  $('bList').replaceChildren(...rows.map(r => {
+    const paid = allPay.some(x => x.property_id === r.id && x.dues_year === C.duesYear);
+    return el('tr', { style: 'cursor:pointer', onclick: () => detail(r.id) },
+      el('td', {}, title(r.address) || ('Blk ' + r.block + ' Lot ' + r.lot)),
+      el('td', {}, r.billable ? el('span', { class: 'tag ' + (paid ? 'paid' : 'due') }, paid ? 'Paid' : 'Due') : 'n/a'));
+  }));
+}
+$('bSearch').addEventListener('input', renderList);
+
+function detail(id) {
+  const r = all.find(x => x.id === id);
+  const pays = allPay.filter(x => x.property_id === id);
+  const notes = allNotes.filter(x => x.property_id === id);
+  const today = new Date().toLocaleDateString('en-CA');
+  const fPay = el('form', {},
+    el('h3', { style: 'margin:18px 0 0;font-size:20px' }, 'Record a payment'),
+    el('label', { for: 'pYear' }, 'Dues year'), el('input', { id: 'pYear', value: String(C.duesYear), inputmode: 'numeric' }),
+    el('label', { for: 'pAmt' }, 'Amount'), el('input', { id: 'pAmt', value: String(r.lot_count * C.duesPerLot), inputmode: 'decimal' }),
+    el('label', { for: 'pDate' }, 'Date paid'), el('input', { id: 'pDate', type: 'date', value: today }),
+    el('label', { for: 'pMeth' }, 'Method'), el('select', { id: 'pMeth' }, ['Zelle', 'Check', 'Cash', 'Other'].map(x => el('option', {}, x))),
+    el('label', { for: 'pNote' }, 'Note'), el('input', { id: 'pNote', placeholder: 'e.g. Zelle ref or check #' }),
+    el('button', { class: 'btn', style: 'margin-top:14px', type: 'submit' }, 'Mark paid'));
+  fPay.addEventListener('submit', async e => {
+    e.preventDefault();
+    const { error } = await sb.from('payments').insert({ property_id: id, dues_year: Number($('pYear').value), amount: Number($('pAmt').value), paid_on: $('pDate').value, method: $('pMeth').value, note: $('pNote').value || null });
+    if (error) return alertBox(error.message);
+    await loadBoard(); detail(id);
+  });
+  const fNote = el('form', {},
+    el('h3', { style: 'margin:22px 0 0;font-size:20px' }, 'Post a violation or notice'),
+    el('label', { for: 'nKind' }, 'Type'), el('select', { id: 'nKind' }, el('option', { value: 'violation' }, 'Violation'), el('option', { value: 'notice' }, 'Notice')),
+    el('label', { for: 'nTitle' }, 'Title'), el('input', { id: 'nTitle', required: '', placeholder: 'e.g. Lawn needs mowing' }),
+    el('label', { for: 'nBody' }, 'Details'), el('textarea', { id: 'nBody', rows: '4' }),
+    el('label', { for: 'nMail' }, 'Date mailed (optional)'), el('input', { id: 'nMail', type: 'date' }),
+    el('button', { class: 'btn', style: 'margin-top:14px', type: 'submit' }, 'Post to owner profile'));
+  fNote.addEventListener('submit', async e => {
+    e.preventDefault();
+    const { error } = await sb.from('notices').insert({ property_id: id, kind: $('nKind').value, title: $('nTitle').value, body: $('nBody').value || null, mailed_on: $('nMail').value || null });
+    if (error) return alertBox(error.message);
+    await loadBoard(); detail(id);
+  });
+  $('bDetail').replaceChildren(
+    el('h3', { style: 'margin:0;font-size:24px' }, title(r.address) || ('Block ' + r.block + ', Lot ' + r.lot)),
+    el('p', { style: 'margin:4px 0 0' }, (r.owner_name || '') + ' · ID ' + r.id + ' · ' + r.lot_count + ' lot(s)' + (r.billable ? '' : ' · not billed')),
+    el('p', { style: 'margin:4px 0 0;font-size:15px' }, links.some(x => x.property_id === id) ? 'Owner has registered online' : 'Not registered online yet'),
+    pays.length ? el('table', { style: 'margin-top:10px' }, el('tbody', {}, pays.map(p => el('tr', {}, el('td', {}, String(p.dues_year)), el('td', {}, money(p.amount)), el('td', {}, p.paid_on || ''), el('td', {}, p.method || ''), el('td', {}, el('button', { class: 'btn alt', style: 'min-height:36px;padding:4px 10px;font-size:14px', type: 'button', onclick: async () => { if (!window.confirm || confirm('Remove this payment?')) { await sb.from('payments').delete().eq('id', p.id); await loadBoard(); detail(id); } } }, 'Remove')))))) : null,
+    notes.length ? el('div', { style: 'margin-top:12px' }, notes.map(n => el('div', { style: 'padding:6px 0;border-bottom:1px solid var(--line);font-size:15px' },
+      (n.kind === 'violation' ? 'Violation' : 'Notice') + ' · ' + (n.created_at || '').slice(0, 10) + ' · ' + n.title + ' · ' + n.status + ' ',
+      n.status === 'open' ? el('button', { class: 'btn alt', style: 'min-height:32px;padding:2px 10px;font-size:13px', type: 'button', onclick: async () => { await sb.from('notices').update({ status: 'resolved' }).eq('id', n.id); await loadBoard(); detail(id); } }, 'Mark resolved') : null))) : null,
+    fPay, fNote, el('div', { id: 'bMsg', class: 'msg' }));
+}
+function alertBox(t) { show($('bMsg'), t, true); }
+
+sb.auth.onAuthStateChange(async (event) => {
+  await refreshSession();
+  if (event === 'SIGNED_IN' && /[?&]code=/.test(location.search)) {
+    history.replaceState(null, '', location.pathname + '#' + (sessionStorage.getItem('sf_next') || 'profile'));
+    sessionStorage.removeItem('sf_next');
+    route();
+  }
+});
+window.addEventListener('hashchange', route);
+refreshSession().then(route);
+}
+</script>
+</body>
+</html>
