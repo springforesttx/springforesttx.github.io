@@ -129,7 +129,7 @@ body.on-home header{display:none}
 <section id="v-profile" class="hide">
   <h2 style="font-size:34px;margin:0">My property</h2>
   <div class="rule"></div>
-  <div id="claimBox" class="card soft hide" style="max-width:520px">
+  <div id="claimBox" class="card soft hide" style="max-width:640px">
     <h3 class="caps" style="margin:0">Register your property</h3>
     <p class="help">Your Property ID is printed on your Montgomery County tax statement.</p>
     <form id="fClaim">
@@ -323,8 +323,10 @@ function msgBox(pid, list, asBoard, onSent) {
 }
 
 // ---- Owner contact details (for emergencies and important mail)
+let myPropsCache = [];
 function contactBox(r, editing) {
   const c = r.contact;
+  const prev = c ? null : (myPropsCache.find(x => x.id !== r.id && x.contact) || {}).contact || null;
   const wrap = el('div', { class: 'card', style: 'margin-top:20px;border-color:' + (c ? 'var(--line)' : '#8a6a35') });
   wrap.append(el('h3', { class: 'caps', style: 'margin:0' }, 'Owner contact'),
     el('p', { class: 'help' }, 'Used only by the board, for emergencies and important mail about this property.'));
@@ -341,7 +343,7 @@ function contactBox(r, editing) {
   }
   const id = k => 'c' + k + r.id;
   const inp = (k, label, attrs = {}) => [el('label', { for: id(k) }, label), el('input', { id: id(k), ...attrs })];
-  const mail = el('textarea', { id: id('mail'), rows: '2', required: '' }); mail.value = c ? c.mail_address : (r.mcad_mailing || '');
+  const mail = el('textarea', { id: id('mail'), rows: '2', required: '' }); mail.value = c ? c.mail_address : prev ? prev.mail_address : (r.mcad_mailing || '');
   const rented = el('input', { type: 'checkbox', id: id('rent') }); rented.checked = !!(c && c.rented);
   const copy = el('input', { type: 'checkbox', id: id('copy') }); copy.checked = !!(c && c.tenant_copy);
   const tenant = el('div', { class: rented.checked ? '' : 'hide' },
@@ -352,8 +354,9 @@ function contactBox(r, editing) {
   rented.addEventListener('change', () => tenant.classList.toggle('hide', !rented.checked));
   const note = el('div', { class: 'msg', role: 'status' });
   const f = el('form', {},
-    ...inp('nm', 'Owner name', { value: c?.owner_name || r.owner_name || '', required: '', autocomplete: 'name' }),
-    ...inp('ph', 'Best phone number to reach you', { value: c?.phone || '', type: 'tel', required: '', autocomplete: 'tel' }),
+    prev ? el('p', { class: 'help', style: 'margin-top:12px' }, 'Filled in from your other property. Check it and save.') : null,
+    ...inp('nm', 'Owner name', { value: c?.owner_name || prev?.owner_name || r.owner_name || '', required: '', autocomplete: 'name' }),
+    ...inp('ph', 'Best phone number to reach you', { value: c?.phone || prev?.phone || '', type: 'tel', required: '', autocomplete: 'tel' }),
     el('label', { for: id('mail') }, 'Where should important mail about this property be sent?'), mail,
     el('label', { class: 'chk', for: id('rent') }, rented, 'This property is rented or managed by someone else'),
     tenant,
@@ -419,6 +422,7 @@ function propCard(r) {
 async function loadProfile() {
   if (!session) return;
   const props = await myProps();
+  myPropsCache = props;
   const box = $('props'); box.replaceChildren(...props.map(propCard));
   $('claimBox').classList.toggle('hide', props.length > 0);
   $('addMore').classList.toggle('hide', props.length === 0);
