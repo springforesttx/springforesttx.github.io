@@ -38,6 +38,17 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 footer{border-top:1px solid var(--line);font-size:15px;color:#222}
 .hide{display:none!important}
+.caps{font:500 21px/1.4 "EB Garamond",Garamond,serif;letter-spacing:.2em;text-transform:uppercase;color:#000}
+.help{font:500 18px/1.5 "EB Garamond",Garamond,serif;letter-spacing:.03em;color:var(--bronze);margin:6px 0 0}
+.btn.h{border-radius:0;font:500 14px/1 Jost,sans-serif;letter-spacing:.24em;text-transform:uppercase;padding:18px 34px;min-height:0}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:16px 0 0}.chk input{width:auto;margin-top:5px}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:10px 0 0;font-size:16px}dl.kv dt{color:#555}dl.kv dd{margin:0}
+.thread{max-height:380px;overflow:auto;margin:10px 0 14px;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:85%;padding:10px 14px;background:#fff;border:1px solid var(--line);align-self:flex-start;font-size:17px}
+.bub.me{align-self:flex-end;background:#efe6d3}
+.bub .who{font-size:13px;color:#555;margin-bottom:4px;letter-spacing:.04em}
+.mphoto{display:block;max-width:100%;max-height:280px;margin-top:8px;cursor:zoom-in}
+.newtag{display:inline-block;margin-left:8px;padding:1px 8px;font-size:12px;background:#8a2b1f;color:#fff;border-radius:10px;vertical-align:middle}
 .home{text-align:center;max-width:760px;margin:0 auto;padding:56px 0 24px;position:relative;isolation:isolate}
 .home .longhorn{position:absolute;left:50%;top:10px;width:min(980px,120%);height:auto;transform:translateX(-50%);z-index:-1;pointer-events:none;opacity:0;animation:lhIn 3s cubic-bezier(.33,0,.2,1) .2s forwards}
 @keyframes lhIn{0%{opacity:0;clip-path:inset(0 50% 0 50%)}100%{opacity:.36;clip-path:inset(0 0 0 0)}}
@@ -118,15 +129,15 @@ body.on-home header{display:none}
 <section id="v-profile" class="hide">
   <h2 style="font-size:34px;margin:0">My property</h2>
   <div class="rule"></div>
-  <div id="claimBox" class="card soft hide" style="max-width:520px">
-    <h3 style="margin:0 0 6px;font-size:22px">Register your property</h3>
-    <p style="margin:0">Find your <b style="font-weight:500">Property ID</b> on your Montgomery County tax statement or at mcad-tx.org. Then enter your house number.</p>
+  <div id="claimBox" class="card soft hide" style="max-width:640px">
+    <h3 class="caps" style="margin:0">Register your property</h3>
+    <p class="help">Your Property ID is printed on your Montgomery County tax statement.</p>
     <form id="fClaim">
       <label for="pid">MCAD Property ID</label>
       <input id="pid" inputmode="numeric" required placeholder="e.g. 161328">
       <label for="house">House number</label>
       <input id="house" inputmode="numeric" required placeholder="e.g. 2323">
-      <button class="btn" style="margin-top:16px" type="submit">Register</button>
+      <button class="btn h" style="margin-top:16px" type="submit">Register</button>
     </form>
     <div id="mClaim" class="msg" role="status"></div>
   </div>
@@ -165,6 +176,10 @@ body.on-home header{display:none}
     </div>
     <div class="card" id="bDetail"><p style="margin:0;color:var(--muted)">Choose a property.</p></div>
   </div>
+  <div class="card hide" id="bMsgs" style="margin-top:20px">
+    <h3 style="margin:0 0 6px;font-size:22px">Owner messages</h3>
+    <div style="max-height:300px;overflow:auto"><table><tbody id="bMsgList"></tbody></table></div>
+  </div>
 </section>
 </main>
 
@@ -190,7 +205,7 @@ const title = s => (s || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCase()
 const show = (m, text, err) => { m.textContent = text; m.style.display = 'block'; m.classList.toggle('err', !!err); };
 $('zelleTo').textContent = C.zelle;
 
-let session = null, isBoard = false;
+let session = null, isBoard = false, isResp = false;
 
 async function route() {
   let v = (location.hash || '#home').slice(1);
@@ -210,7 +225,8 @@ async function refreshSession() {
   const { data } = await sb.auth.getSession();
   session = data.session;
   isBoard = false;
-  if (session) { const r = await sb.rpc('is_board'); isBoard = r.data === true; }
+  isResp = false;
+  if (session) { const [r, r2] = await Promise.all([sb.rpc('is_board'), sb.rpc('is_responder')]); isBoard = r.data === true; isResp = r2.data === true; }
   $('navOut').classList.toggle('hide', !session);
   $('navBoard').classList.toggle('hide', !isBoard);
   $('footBoard').classList.toggle('hide', !isBoard);
@@ -243,12 +259,14 @@ async function myProps() {
   const { data: links } = await sb.from('owner_links').select('property_id').eq('user_id', session.user.id);
   const ids = (links || []).map(l => l.property_id);
   if (!ids.length) return [];
-  const [p, pay, n] = await Promise.all([
+  const [p, pay, n, msg, ct] = await Promise.all([
     sb.from('properties').select('*').in('id', ids),
     sb.from('payments').select('*').in('property_id', ids).order('paid_on', { ascending: false }),
-    sb.from('notices').select('*').in('property_id', ids).order('created_at', { ascending: false })
+    sb.from('notices').select('*').in('property_id', ids).order('created_at', { ascending: false }),
+    sb.from('messages').select('*').in('property_id', ids).order('created_at'),
+    sb.from('property_contacts').select('*').in('property_id', ids)
   ]);
-  return (p.data || []).map(r => ({ ...r, payments: (pay.data || []).filter(x => x.property_id === r.id), notices: (n.data || []).filter(x => x.property_id === r.id) }));
+  return (p.data || []).map(r => ({ ...r, payments: (pay.data || []).filter(x => x.property_id === r.id), notices: (n.data || []).filter(x => x.property_id === r.id), messages: (msg.data || []).filter(x => x.property_id === r.id), contact: (ct.data || []).find(x => x.property_id === r.id) || null }));
 }
 
 function houseSvg() {
@@ -256,6 +274,106 @@ function houseSvg() {
   s.setAttribute('viewBox', '0 0 120 90'); s.setAttribute('aria-hidden', 'true'); s.style.cssText = 'width:100%;height:100%';
   s.innerHTML = '<rect width="120" height="90" fill="#faf7f1"/><path d="M30 48 L60 24 L90 48" fill="none" stroke="#B08D57" stroke-width="2"/><rect x="38" y="46" width="44" height="30" fill="none" stroke="#B08D57" stroke-width="2"/><rect x="55" y="58" width="10" height="18" fill="none" stroke="#B08D57" stroke-width="2"/>';
   return s;
+}
+
+// ---- Messages between owners and the board
+const when = t => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+function bubble(m, mine) {
+  const d = el('div', { class: 'bub' + (mine ? ' me' : '') },
+    el('div', { class: 'who' }, (m.from_board ? 'Board' : 'Owner') + ' · ' + when(m.created_at)),
+    el('div', { style: 'white-space:pre-line' }, m.body));
+  if (m.photo_path) {
+    const img = el('img', { class: 'mphoto', alt: 'Attached photo' });
+    sb.storage.from('message-photos').createSignedUrl(m.photo_path, 3600).then(r => { if (r.data) { img.src = r.data.signedUrl; img.onclick = () => window.open(r.data.signedUrl, '_blank'); } });
+    d.append(img);
+  }
+  return d;
+}
+function msgBox(pid, list, asBoard, onSent) {
+  const thread = el('div', { class: 'thread' }, list.length ? list.map(m => bubble(m, m.from_board === asBoard))
+    : el('p', { style: 'margin:0;color:var(--muted)' }, asBoard ? 'No messages yet.' : 'No messages yet. Write to the board below.'));
+  const ta = el('textarea', { rows: '3', placeholder: asBoard ? 'Reply to the owner' : 'Write to the board', 'aria-label': 'Message' });
+  const file = el('input', { type: 'file', accept: 'image/*', id: 'ph' + pid + (asBoard ? 'b' : 'o') });
+  const note = el('div', { class: 'msg', role: 'status' });
+  const send = el('button', { class: 'btn', type: 'submit', style: 'margin-top:12px' }, 'Send');
+  const f = el('form', {}, ta, el('label', { for: file.id }, 'Attach a photo (optional)'), file, send, note);
+  ta.addEventListener('input', () => { note.style.display = 'none'; });
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const body = ta.value.trim();
+    if (!body) return show(note, 'Write a message first.', true);
+    send.disabled = true;
+    let photo_path = null; const fl = file.files[0];
+    if (fl) {
+      if (fl.size > 10 * 1024 * 1024) { send.disabled = false; return show(note, 'Photo must be under 10 MB.', true); }
+      photo_path = pid + '/' + Date.now() + '-' + fl.name.replace(/[^\w.\-]/g, '_');
+      const up = await sb.storage.from('message-photos').upload(photo_path, fl);
+      if (up.error) { send.disabled = false; return show(note, 'Photo upload failed: ' + up.error.message, true); }
+    }
+    const row = { property_id: pid, body, photo_path, from_board: asBoard };
+    if (asBoard) row.read_by_board = true; else row.read_by_owner = true;
+    const { error } = await sb.from('messages').insert(row);
+    send.disabled = false;
+    if (error) return show(note, 'Could not send: ' + error.message, true);
+    onSent();
+  });
+  if (list.some(m => asBoard ? (!m.from_board && !m.read_by_board) : (m.from_board && !m.read_by_owner))) sb.rpc('mark_read', { p_id: pid });
+  setTimeout(() => { thread.scrollTop = thread.scrollHeight; }, 0);
+  return el('div', {}, thread, f);
+}
+
+// ---- Owner contact details (for emergencies and important mail)
+let myPropsCache = [];
+function contactBox(r, editing) {
+  const c = r.contact;
+  const prev = c ? null : (myPropsCache.find(x => x.id !== r.id && x.contact) || {}).contact || null;
+  const wrap = el('div', { class: 'card', style: 'margin-top:20px;border-color:' + (c ? 'var(--line)' : '#8a6a35') });
+  wrap.append(el('h3', { class: 'caps', style: 'margin:0' }, 'Owner contact'),
+    el('p', { class: 'help' }, 'Used only by the board, for emergencies and important mail about this property.'));
+  if (c && !editing) {
+    wrap.append(el('dl', { class: 'kv' },
+      el('dt', {}, 'Owner'), el('dd', {}, c.owner_name),
+      el('dt', {}, 'Best phone'), el('dd', {}, c.phone),
+      el('dt', {}, 'Mail sent to'), el('dd', {}, c.mail_address),
+      el('dt', {}, 'Rented'), el('dd', {}, c.rented ? 'Yes' : 'No'),
+      ...(c.rented ? [el('dt', {}, 'Tenant or manager'), el('dd', {}, [c.tenant_name, c.tenant_phone, c.tenant_email].filter(Boolean).join(' · ') || '–'),
+        el('dt', {}, 'Tenant gets copies'), el('dd', {}, c.tenant_copy ? 'Yes' : 'No')] : [])),
+      el('button', { class: 'btn alt h', type: 'button', style: 'margin-top:16px', onclick: () => wrap.replaceWith(contactBox(r, true)) }, 'Edit'));
+    return wrap;
+  }
+  const id = k => 'c' + k + r.id;
+  const inp = (k, label, attrs = {}) => [el('label', { for: id(k) }, label), el('input', { id: id(k), ...attrs })];
+  const mail = el('textarea', { id: id('mail'), rows: '2', required: '' }); mail.value = c ? c.mail_address : prev ? prev.mail_address : (r.mcad_mailing || '');
+  const rented = el('input', { type: 'checkbox', id: id('rent') }); rented.checked = !!(c && c.rented);
+  const copy = el('input', { type: 'checkbox', id: id('copy') }); copy.checked = !!(c && c.tenant_copy);
+  const tenant = el('div', { class: rented.checked ? '' : 'hide' },
+    ...inp('tn', 'Tenant or property manager name', { value: c?.tenant_name || '', autocomplete: 'off' }),
+    ...inp('tp', 'Their phone', { value: c?.tenant_phone || '', type: 'tel', autocomplete: 'off' }),
+    ...inp('te', 'Their email', { value: c?.tenant_email || '', type: 'email', autocomplete: 'off' }),
+    el('label', { class: 'chk', for: id('copy') }, copy, 'Send my tenant a copy of violations and notices'));
+  rented.addEventListener('change', () => tenant.classList.toggle('hide', !rented.checked));
+  const note = el('div', { class: 'msg', role: 'status' });
+  const f = el('form', {},
+    prev ? el('p', { class: 'help', style: 'margin-top:12px' }, 'Filled in from your other property. Check it and save.') : null,
+    ...inp('nm', 'Owner name', { value: c?.owner_name || prev?.owner_name || r.owner_name || '', required: '', autocomplete: 'name' }),
+    ...inp('ph', 'Best phone number to reach you', { value: c?.phone || prev?.phone || '', type: 'tel', required: '', autocomplete: 'tel' }),
+    el('label', { for: id('mail') }, 'Where should important mail about this property be sent?'), mail,
+    el('label', { class: 'chk', for: id('rent') }, rented, 'This property is rented or managed by someone else'),
+    tenant,
+    el('button', { class: 'btn h', type: 'submit', style: 'margin-top:18px' }, 'Save contact details'), note);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = k => $(id(k)).value.trim();
+    if (v('ph').replace(/\D/g, '').length < 10) return show(note, 'Enter a phone number with area code.', true);
+    const row = { property_id: r.id, owner_name: v('nm'), phone: v('ph'), mail_address: mail.value.trim(), rented: rented.checked,
+      tenant_name: rented.checked ? v('tn') || null : null, tenant_phone: rented.checked ? v('tp') || null : null,
+      tenant_email: rented.checked ? v('te') || null : null, tenant_copy: rented.checked && copy.checked, updated_at: new Date().toISOString() };
+    const { error } = await sb.from('property_contacts').upsert(row, { onConflict: 'property_id' });
+    if (error) return show(note, 'Could not save: ' + error.message, true);
+    loadProfile();
+  });
+  wrap.append(f);
+  return wrap;
 }
 
 function propCard(r) {
@@ -292,13 +410,19 @@ function propCard(r) {
         ))) : el('p', { style: 'margin:0' }, 'None. Thank you for keeping Spring Forest beautiful.'),
         open.length ? el('p', { style: 'margin:10px 0 0;font-size:15px' }, open.length + ' open') : null
       )
-    )
+    ),
+    contactBox(r, false),
+    el('div', { class: 'card soft', style: 'margin-top:20px' },
+      el('h3', { style: 'margin:0;font-size:20px' }, 'Messages with the board',
+        r.messages.some(m => m.from_board && !m.read_by_owner) ? el('span', { class: 'newtag' }, 'New') : null),
+      msgBox(r.id, r.messages, false, loadProfile))
   );
 }
 
 async function loadProfile() {
   if (!session) return;
   const props = await myProps();
+  myPropsCache = props;
   const box = $('props'); box.replaceChildren(...props.map(propCard));
   $('claimBox').classList.toggle('hide', props.length > 0);
   $('addMore').classList.toggle('hide', props.length === 0);
@@ -323,15 +447,17 @@ async function loadPay() {
 }
 
 // ---- Board
-let all = [], allPay = [], allNotes = [], links = [];
+let all = [], allPay = [], allNotes = [], links = [], allMsgs = [];
 async function loadBoard() {
-  const [p, pay, n, l] = await Promise.all([
+  const [p, pay, n, l, m] = await Promise.all([
     sb.from('properties').select('*').order('address'),
     sb.from('payments').select('*'),
     sb.from('notices').select('*').order('created_at', { ascending: false }),
-    sb.from('owner_links').select('property_id')
+    sb.from('owner_links').select('property_id'),
+    isResp ? sb.from('messages').select('id,property_id,from_board,read_by_board,created_at').order('created_at', { ascending: false }) : Promise.resolve({ data: [] })
   ]);
-  all = p.data || []; allPay = pay.data || []; allNotes = n.data || []; links = l.data || [];
+  all = p.data || []; allPay = pay.data || []; allNotes = n.data || []; links = l.data || []; allMsgs = m.data || [];
+  renderMsgList();
   const billable = all.filter(r => r.billable);
   const paid = billable.filter(r => allPay.some(x => x.property_id === r.id && x.dues_year === C.duesYear));
   const collected = allPay.filter(x => x.dues_year === C.duesYear).reduce((s, x) => s + Number(x.amount), 0);
@@ -349,6 +475,19 @@ function renderList() {
   }));
 }
 $('bSearch').addEventListener('input', renderList);
+function renderMsgList() {
+  $('bMsgs').classList.toggle('hide', !isResp);
+  if (!isResp) return;
+  const byProp = new Map();
+  for (const x of allMsgs) { if (!byProp.has(x.property_id)) byProp.set(x.property_id, { last: x.created_at, unread: 0 }); if (!x.from_board && !x.read_by_board) byProp.get(x.property_id).unread++; }
+  const rows = [...byProp.entries()];
+  $('bMsgList').replaceChildren(...(rows.length ? rows.map(([id, v]) => {
+    const r = all.find(x => x.id === id) || { address: 'Property ' + id };
+    return el('tr', { style: 'cursor:pointer', onclick: () => detail(id) },
+      el('td', {}, title(r.address) || ('Property ' + id), v.unread ? el('span', { class: 'newtag' }, v.unread + ' new') : null),
+      el('td', { style: 'color:var(--muted)' }, when(v.last)));
+  }) : [el('tr', {}, el('td', { style: 'color:var(--muted)' }, 'No messages yet.'))]));
+}
 
 function detail(id) {
   const r = all.find(x => x.id === id);
@@ -386,11 +525,25 @@ function detail(id) {
     el('h3', { style: 'margin:0;font-size:24px' }, title(r.address) || ('Block ' + r.block + ', Lot ' + r.lot)),
     el('p', { style: 'margin:4px 0 0' }, (r.owner_name || '') + ' · ID ' + r.id + ' · ' + r.lot_count + ' lot(s)' + (r.billable ? '' : ' · not billed')),
     el('p', { style: 'margin:4px 0 0;font-size:15px' }, links.some(x => x.property_id === id) ? 'Owner has registered online' : 'Not registered online yet'),
+    el('div', { id: 'bContact', style: 'margin-top:10px;font-size:15px' }, el('div', {}, el('b', { style: 'font-weight:500' }, 'MCAD mailing address: '), r.mcad_mailing || '–')),
     pays.length ? el('table', { style: 'margin-top:10px' }, el('tbody', {}, pays.map(p => el('tr', {}, el('td', {}, String(p.dues_year)), el('td', {}, money(p.amount)), el('td', {}, p.paid_on || ''), el('td', {}, p.method || ''), el('td', {}, el('button', { class: 'btn alt', style: 'min-height:36px;padding:4px 10px;font-size:14px', type: 'button', onclick: async () => { if (!window.confirm || confirm('Remove this payment?')) { await sb.from('payments').delete().eq('id', p.id); await loadBoard(); detail(id); } } }, 'Remove')))))) : null,
     notes.length ? el('div', { style: 'margin-top:12px' }, notes.map(n => el('div', { style: 'padding:6px 0;border-bottom:1px solid var(--line);font-size:15px' },
       (n.kind === 'violation' ? 'Violation' : 'Notice') + ' · ' + day(n.created_at) + ' · ' + n.title + ' · ' + n.status + ' ',
       n.status === 'open' ? el('button', { class: 'btn alt', style: 'min-height:32px;padding:2px 10px;font-size:13px', type: 'button', onclick: async () => { await sb.from('notices').update({ status: 'resolved' }).eq('id', n.id); await loadBoard(); detail(id); } }, 'Mark resolved') : null))) : null,
+    isResp ? el('div', { id: 'bThread', style: 'margin-top:18px' }, el('h3', { style: 'margin:0;font-size:20px' }, 'Messages with owner')) : null,
     fPay, fNote, el('div', { id: 'bMsg', class: 'msg' })].filter(Boolean));
+  sb.from('property_contacts').select('*').eq('property_id', id).maybeSingle().then(({ data: c }) => {
+    const h = $('bContact'); if (!h || !c) return;
+    const same = (c.mail_address || '').replace(/\W/g, '').toUpperCase() === (r.mcad_mailing || '').replace(/\W/g, '').toUpperCase();
+    h.append(...[
+      same ? null : el('div', {}, el('b', { style: 'font-weight:500' }, 'Owner mailing address: '), c.mail_address, ' (mail violations to both)'),
+      el('div', {}, el('b', { style: 'font-weight:500' }, 'Owner: '), c.owner_name + ' · ' + c.phone),
+      c.rented ? el('div', {}, el('b', { style: 'font-weight:500' }, 'Tenant/manager: '), [c.tenant_name, c.tenant_phone, c.tenant_email].filter(Boolean).join(' · ') || '–', c.tenant_copy ? ' (wants copies)' : ' (no copies)') : null].filter(Boolean));
+  });
+  if (isResp) sb.from('messages').select('*').eq('property_id', id).order('created_at').then(({ data }) => {
+    const h = $('bThread'); if (!h) return;
+    h.append(msgBox(id, data || [], true, async () => { await loadBoard(); detail(id); }));
+  });
 }
 function alertBox(t) { show($('bMsg'), t, true); }
 
